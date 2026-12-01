@@ -14,7 +14,7 @@ interface.*
 ## Installation
 
 1. **Einstellungen → Marketplace → Über Link hinzufügen** und
-   `https://github.com/bryce2071/aufklapp-bereich` eintragen (Typ *Dashboard*), dann **Aufklapp-Bereich**
+   `https://github.com/bryce2071/peBs-aufklapp-bereich` eintragen (Typ *Dashboard*), dann **Aufklapp-Bereich**
    herunterladen. Die Ressource trägt der Marketplace selbst ein.
 2. Browser bzw. App einmal neu laden. Danach steht „Aufklapp-Bereich“ in der Kartenauswahl.
 

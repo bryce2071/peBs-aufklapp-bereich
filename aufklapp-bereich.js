@@ -30,7 +30,7 @@
  * ihre übliche Breite mit (Kachel = halbe Breite, die meisten anderen = ganze Breite); „grid_options“
  * im Code-Editor einer Karte ändert das. Mehrere Karten nebeneinander geht auch mit einer Raster-Karte.
  *
- * Quelle: https://github.com/bryce2071/aufklapp-bereich (MIT-Lizenz)
+ * Quelle: https://github.com/bryce2071/peBs-aufklapp-bereich (MIT-Lizenz)
  */
 (() => {
   const TAG = "aufklapp-bereich";
