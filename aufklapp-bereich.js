@@ -632,7 +632,7 @@
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: TAG,
-    name: "Aufklapp-Bereich",
+    name: "peBs Aufklapp-Bereich",
     description:
       "Überschrift mit Doppelpfeil: einige Karten immer sichtbar, weitere Karten per Tipp auf- und zuklappen. Vorschau eingeschalteter Geräte in der Überschrift.",
     preview: true,
