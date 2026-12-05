@@ -73,6 +73,10 @@ ihre übliche Breite mit (Kachel = halbe Breite, die meisten anderen = ganze Bre
 Code-Editor einer Karte ändert das, z. B. `grid_options: {columns: 3, rows: 2}`. Mehrere Karten
 nebeneinander geht auch mit einer Raster-Karte.
 
+**Höhe der Karten:** ebenfalls wie in einer Abschnitts-Ansicht (Zeilen zu 56 px). Braucht eine Karte mehr
+Platz, als ihre Zeilen hergeben – manche Karten schätzen ihre Höhe zu knapp –, wächst sie automatisch mit,
+statt in die Karte darunter zu ragen.
+
 ## Hinweise
 
 - Die Überschrift ist die eingebaute Überschriften-Karte von Home Assistant, der Pfeil ein Knopf darin.

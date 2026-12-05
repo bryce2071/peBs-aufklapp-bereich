@@ -1,5 +1,5 @@
 /*
- * Aufklapp-Bereich – Karte für Home Assistant  –  v1.0.0
+ * Aufklapp-Bereich – Karte für Home Assistant  –  v1.0.1
  *
  * Eine Überschrift mit Doppelpfeil ganz rechts. Darunter Karten, die immer sichtbar sind, und Karten,
  * die erst nach einem Tipp auf den Pfeil erscheinen (und mit einem zweiten Tipp wieder verschwinden).
@@ -29,13 +29,15 @@
  * Breite der Karten: wie in einer Abschnitts-Ansicht auf einem Raster mit 12 Spalten. Jede Karte bringt
  * ihre übliche Breite mit (Kachel = halbe Breite, die meisten anderen = ganze Breite); „grid_options“
  * im Code-Editor einer Karte ändert das. Mehrere Karten nebeneinander geht auch mit einer Raster-Karte.
+ * Braucht eine Karte mehr Platz, als ihre Zeilen hergeben, wächst sie mit, statt in die Karte darunter
+ * zu ragen.
  *
  * Quelle: https://github.com/bryce2071/peBs-aufklapp-bereich (MIT-Lizenz)
  */
 (() => {
   const TAG = "aufklapp-bereich";
   const EDITOR_TAG = "aufklapp-bereich-editor";
-  const VERSION = "1.0.0";
+  const VERSION = "1.0.1";
   if (customElements.get(TAG)) return;
 
   const ICON_ZU = "mdi:chevron-double-down";
@@ -306,7 +308,12 @@
       this._details.forEach((el) => this._detailsBox.appendChild(el));
       this._anwenden(false);
       this._layout();
-      // Karten, die erst nachgeladen werden, kennen ihre Größe später – dann noch einmal anordnen
+      this._spaeterAnordnen();
+    }
+
+    // Karten, die erst nachgeladen werden oder gerade erst sichtbar geworden sind, kennen ihre Größe
+    // später – dann noch einmal anordnen
+    _spaeterAnordnen() {
       requestAnimationFrame(() => this._layout());
       setTimeout(() => this._layout(), 500);
       setTimeout(() => this._layout(), 2000);
@@ -319,6 +326,7 @@
     _anwenden(kopfNeu = true) {
       if (!this._detailsBox) return;
       const zeigen = this._offen || this._preview;
+      const warZu = this._detailsBox.hidden;
       this._detailsBox.hidden = !zeigen || this._details.length === 0;
       this._detailsBox.classList.toggle("zu-vorschau", this._preview && !this._offen);
       if (kopfNeu && this._kopf) {
@@ -327,9 +335,13 @@
         if ("config" in this._kopf) this._kopf.config = cfg;
         else if (typeof this._kopf.setConfig === "function") this._kopf.setConfig(cfg);
       }
+      // gerade aufgeklappt: erst jetzt haben die Karten darin eine Größe
+      if (warZu && !this._detailsBox.hidden) this._spaeterAnordnen();
     }
 
-    // Breite und Höhe wie in einer Abschnitts-Ansicht (12 Spalten, Zeilen zu 56 px)
+    // Breite und Höhe wie in einer Abschnitts-Ansicht (12 Spalten, Zeilen zu 56 px). Braucht eine Karte
+    // mehr Platz, als ihre Zeilen hergeben (manche Karten schätzen ihre Höhe zu knapp), wächst sie mit,
+    // statt in die Karte darunter zu ragen.
     _layout() {
       this._alle().forEach((el) => {
         const cfg = el._abConfig || {};
@@ -346,8 +358,37 @@
         const gc = `span ${breite}`;
         if (el.style.gridColumn !== gc) el.style.gridColumn = gc;
         const z = Number(zeilen);
-        const hoehe = Number.isFinite(z) && z > 0 ? `calc(${z} * ${ROW} + ${z - 1} * ${GAP})` : "";
+        const fest = Number.isFinite(z) && z > 0 ? `calc(${z} * ${ROW} + ${z - 1} * ${GAP})` : "";
+        if (el._abFest !== fest) {
+          // neue Zeilenzahl (z. B. im Editor geändert): wieder mit dieser Höhe anfangen
+          el._abFest = fest;
+          el._abWaechst = false;
+        }
+        const hoehe = el._abWaechst ? "" : fest;
         if (el.style.height !== hoehe) el.style.height = hoehe;
+      });
+      this._pruefenPlanen();
+    }
+
+    // Höchstens einmal pro Bild nachsehen, ob eine Karte über ihre feste Höhe hinausragt
+    _pruefenPlanen() {
+      if (this._pruefung) return;
+      this._pruefung = requestAnimationFrame(() => {
+        this._pruefung = null;
+        this._ueberlaufPruefen();
+      });
+    }
+
+    _ueberlaufPruefen() {
+      this._alle().forEach((el) => {
+        if (!el._abFest || el._abWaechst) return;
+        const hoehe = el.clientHeight;
+        if (!hoehe) return; // gerade nicht zu sehen (zugeklappt, ausgeblendet) – später noch einmal
+        if (el.scrollHeight > hoehe + 2) {
+          // Inhalt höher als die Zeilen: ab jetzt so hoch wie der Inhalt
+          el._abWaechst = true;
+          el.style.height = "";
+        }
       });
     }
   }
